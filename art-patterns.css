@@ -1,0 +1,10 @@
+/* Hand-drawn monochrome art from the supplied references */
+.art-patterns{position:fixed;inset:0;z-index:0;overflow:hidden;pointer-events:none;user-select:none}
+.pattern{position:absolute;display:block;max-width:none;filter:invert(1) contrast(1.2);opacity:.13;mix-blend-mode:screen}
+.pattern-1{left:-9vw;top:-13vh;width:37vw;height:auto;transform:rotate(-4deg)}
+.pattern-2{right:-8vw;top:-19vh;width:37vw;height:auto;transform:rotate(5deg)}
+.pattern-3{left:-3vw;bottom:-17vh;width:24vw;height:auto;transform:rotate(-8deg)}
+.pattern-4{right:-10vw;bottom:-23vh;width:42vw;height:auto;transform:rotate(4deg)}
+body.in-game .art-patterns{display:none}
+header,main{position:relative;z-index:1}
+@media(max-width:900px){.pattern{opacity:.08}.pattern-1{left:-22vw;width:58vw}.pattern-2{right:-24vw;width:58vw}.pattern-3{left:-18vw;width:42vw}.pattern-4{right:-28vw;width:62vw}}

@@ -1,0 +1,24 @@
+import {SHAPES,KICKS,rotateCells} from './srs.js';
+export const COLORS={I:'#4a9b9b',J:'#536fa3',L:'#c47447',O:'#c99a45',S:'#5f9668',T:'#94639c',Z:'#b85858'};
+const TYPES=Object.keys(SHAPES);const clone=o=>JSON.parse(JSON.stringify(o));
+export class GameEngine{
+ constructor(mode='zen',settings={}){this.mode=mode;this.settings={das:145,arr:30,sdf:20,...settings};this.reset();}
+ reset(){this.board=Array.from({length:40},()=>Array(10).fill(null));this.queue=[];this.hold=null;this.canHold=true;this.active=null;this.lines=0;this.score=0;this.combo=-1;this.b2b=0;this.level=1;this.start=performance.now();this.elapsed=0;this.gameOver=false;this.paused=false;this.pieces=0;this.lastClear=0;this.gravityClock=0;this.pieceSeq=0;this.boardVersion=0;this.fillQueue();this.spawn();}
+ fillQueue(){while(this.queue.length<7){let b=[...TYPES];for(let i=b.length-1;i>0;i--){let j=Math.floor(Math.random()*(i+1));[b[i],b[j]]=[b[j],b[i]];}this.queue.push(...b);}}
+ spawn(kind=this.queue.shift()){this.fillQueue();this.active={kind,cells:clone(SHAPES[kind]),x:3,y:18,r:0,lock:0,resets:0,ground:false,spin:false,pieceId:++this.pieceSeq};this.pieces++;if(this.collides(this.active))this.end();}
+ cells(p=this.active){return p.cells.map(([x,y])=>[p.x+x,p.y+y]);}
+ collides(p){return this.cells(p).some(([x,y])=>x<0||x>=10||y<0||(y<40&&this.board[y][x]));}
+ isGrounded(p=this.active){return this.collides({...p,y:p.y-1});}
+ refreshGround(){if(!this.active)return;const grounded=this.isGrounded();if(!grounded){this.active.ground=false;this.active.lock=0;}else if(!this.active.ground){this.active.ground=true;this.active.lock=0;}}
+ move(dx,dy=0){if(this.gameOver||!this.active)return false;const p={...this.active,x:this.active.x+dx,y:this.active.y+dy};if(this.collides(p))return false;const canResetLock=this.active.resets<15;this.active=p;this.active.resets=Math.min(15,this.active.resets+1);this.refreshGround();if(this.active.ground&&canResetLock)this.active.lock=0;return true;}
+ rotate(dir=1){if(this.gameOver||!this.active||this.active.kind==='O')return false;const from=this.active.r,to=(from+dir+4)%4;const cells=rotateCells(this.active.cells,dir,this.active.kind);for(const [kx,ky] of (KICKS(this.active.kind,from,to)||[[0,0]])){const p={...this.active,cells,x:this.active.x+kx,y:this.active.y+ky,r:to};if(!this.collides(p)){const canResetLock=this.active.resets<15;this.active=p;this.active.spin=true;this.active.resets=Math.min(15,this.active.resets+1);this.refreshGround();if(this.active.ground&&canResetLock)this.active.lock=0;return true;}}return false;}
+ rotate180(){if(this.gameOver||!this.active)return false;const snapshot=clone(this.active);if(this.rotate(1)&&this.rotate(1))return true;this.active=snapshot;return false;}
+ hardDrop(){if(this.gameOver||!this.active)return 0;let n=0;while(this.move(0,-1))n++;this.lock();return n;}
+ holdPiece(){if(!this.canHold||this.gameOver||!this.active)return false;const k=this.active.kind;if(this.hold){const old=this.hold;this.hold=k;this.spawn(old);}else{this.hold=k;this.spawn();}this.canHold=false;return true;}
+ ghost(){if(!this.active)return null;let p={...this.active};while(!this.collides({...p,y:p.y-1}))p.y--;return p;}
+ lock(){if(!this.active||this.gameOver)return;this.boardVersion++;for(const [x,y] of this.cells()){if(y>=0&&y<40)this.board[y][x]={kind:this.active.kind,pieceId:this.active.pieceId};}const cleared=[];for(let y=0;y<40;y++)if(this.board[y].every(Boolean))cleared.push(y);if(cleared.length)this.clearLines(cleared);this.active=null;this.canHold=true;this.spawn();}
+ clearLines(rows){for(const y of [...rows].sort((a,b)=>b-a))this.board.splice(y,1);while(this.board.length<40)this.board.push(Array(10).fill(null));this.lines+=rows.length;this.combo++;const base=[0,100,300,500,800][rows.length]||0;const tspin=this.active?.kind==='T'&&this.active.spin;const tscore=tspin?(rows.length?1200:400):0;this.score+=(base+tscore)*this.level+(this.combo>0?this.combo*50:0);this.lastClear={count:rows.length,tspin};if(this.mode==='sprint'&&this.lines>=40)this.gameOver=true;this.level=1+Math.floor(this.lines/10);}
+ end(){this.gameOver=true;}
+ update(dt){if(this.gameOver||this.paused)return;this.elapsed=performance.now()-this.start;if(!this.active)return;this.refreshGround();if(this.active.ground){this.active.lock+=dt;if(this.active.lock>=500)this.lock();return;}const grav=this.mode==='blitz'?Math.max(70,850-this.level*70):Math.max(90,900-this.level*45);this.gravityClock+=dt;while(this.gravityClock>=grav&&!this.active.ground){this.gravityClock-=grav;if(!this.move(0,-1))this.refreshGround();}}
+ state(){return {board:this.board,active:this.active,ghost:this.ghost(),hold:this.hold,queue:this.queue.slice(0,5),lines:this.lines,score:this.score,combo:this.combo,b2b:this.b2b,level:this.level,elapsed:this.elapsed,pieces:this.pieces,gameOver:this.gameOver,lastClear:this.lastClear,boardVersion:this.boardVersion};}
+}

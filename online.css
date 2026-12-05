@@ -1,0 +1,14 @@
+/* Online mode layout */
+.mode-grid{grid-template-columns:repeat(4,minmax(0,1fr))}
+.mode.online{--accent:#55c7d9}
+.online-menu{width:430px}
+.online-mode{display:flex;width:100%;align-items:center;justify-content:space-between;gap:16px;margin-top:10px;padding:14px 16px;text-align:left;background:#111722;color:var(--white);border:1px solid var(--line);cursor:pointer;font:inherit}
+.online-mode:hover{border-color:var(--cyan);transform:translateY(-2px)}
+.online-mode b{font-family:Rajdhani;font-size:20px;color:var(--cyan)}
+.online-mode small{color:var(--muted);font-size:11px;letter-spacing:1px;text-align:right}
+.online-hud{position:fixed;top:162px;left:0;right:0;z-index:8;display:flex;justify-content:center;gap:45px;padding:14px 20px;border-bottom:1px solid var(--line);background:rgba(10,13,18,.94)}
+.online-hud div{display:flex;flex-direction:column;align-items:center;gap:3px;min-width:90px}.online-hud span{font-size:10px;color:var(--muted);letter-spacing:2px}.online-hud b{font-family:Rajdhani;font-size:24px;color:var(--white)}
+#game.online-active{position:relative}.topbar{position:relative;z-index:10}.opponent-panel{position:fixed;left:calc(50% + 180px);top:205px;width:310px;text-align:center;z-index:4}.opponent-panel h3{font-family:Rajdhani;color:var(--muted);letter-spacing:2px;margin:0 0 8px}.opponent-panel canvas{width:310px;height:620px;background:#0a0d12;border:1px solid var(--line);border-radius:9px}.opponent-panel div{color:var(--cyan);font-size:11px;margin-top:8px;letter-spacing:1px}
+#game.online-active .play-area{justify-content:center;padding-right:340px;padding-top:105px}#game.online-active .right-panel{display:none}
+body.online-mode-active{overflow:hidden}body.online-mode-active #game{height:100vh;overflow:hidden}
+@media(max-width:1100px){.mode-grid{grid-template-columns:repeat(2,minmax(0,1fr));margin:0 25px}.opponent-panel{position:fixed;left:50%;top:auto;bottom:12px;transform:translateX(-50%);width:min(320px,42vw)}.opponent-panel canvas{width:min(320px,42vw);height:auto;aspect-ratio:1/2}.online-hud{gap:12px}#game.online-active .play-area{padding-right:20px}}

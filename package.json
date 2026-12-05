@@ -1,0 +1,44 @@
+{
+  "name": "tetrio-clone",
+  "version": "1.0.0",
+  "description": "A fast, neon competitive Tetris desktop game inspired by TETR.IO",
+  "main": "main.js",
+  "scripts": {
+    "start": "electron --disable-gpu --in-process-gpu --no-sandbox .",
+    "dev": "electron --disable-gpu --in-process-gpu --no-sandbox .",
+    "server": "node server.js",
+    "server:cloud": "node server.js",
+    "check": "node --check main.js && node --check preload.js && node --check server.js && node --check src/engine.js && node --check src/srs.js && node --check src/audio.js && node --check src/renderer.js",
+    "dist": "electron-builder --win portable"
+  },
+  "dependencies": {
+    "ws": "^8.23.1"
+  },
+  "devDependencies": {
+    "electron": "^33.2.1",
+    "electron-builder": "^25.1.8"
+  },
+  "build": {
+    "appId": "ru.tetrio.clone",
+    "productName": "TETR.IO Desktop",
+    "asar": false,
+    "files": [
+      "index.html",
+      "style.css",
+      "online.css",
+      "art-patterns.css",
+      "main.js",
+      "preload.js",
+      "server.js",
+      "src/**/*",
+      "assets/**/*",
+      "node_modules/**/*",
+      "package.json"
+    ],
+    "win": {
+      "target": [{"target": "portable", "arch": ["x64"]}],
+      "artifactName": "TETR-IO-Desktop-${version}-portable.exe",
+      "signAndEditExecutable": false
+    }
+  }
+}
